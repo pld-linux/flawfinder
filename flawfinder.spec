@@ -2,7 +2,7 @@ Summary:	Examines C/C++ source code for security flaws
 Summary(pl.UTF-8):	Wyszukiwarka zagrożeń bezpieczeństwa w kodzie C/C++
 Name:		flawfinder
 Version:	1.27
-Release:	1
+Release:	2
 License:	GPL
 Group:		Development/Tools
 Source0:	http://www.dwheeler.com/flawfinder/%{name}-%{version}.tar.gz
@@ -11,8 +11,8 @@ Patch0:		%{name}-python.patch
 URL:		http://www.dwheeler.com/flawfinder/
 BuildRequires:	ghostscript
 BuildRequires:	ghostscript-fonts-std
-BuildRequires:	man
-Requires:	python
+BuildRequires:	man-db
+Requires:	python2
 BuildArch:	noarch
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
