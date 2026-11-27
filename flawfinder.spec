@@ -1,18 +1,21 @@
+#
+# Conditional build:
+%bcond_without	tests	# do not perform "make test"
+#
 Summary:	Examines C/C++ source code for security flaws
 Summary(pl.UTF-8):	Wyszukiwarka zagrożeń bezpieczeństwa w kodzie C/C++
 Name:		flawfinder
-Version:	2.0.4
+Version:	2.0.20
 Release:	1
-License:	GPL
+License:	GPL v2+
 Group:		Development/Tools
-Source0:	http://www.dwheeler.com/flawfinder/%{name}-%{version}.tar.gz
-# Source0-md5:	60f3a87102de4acdb79116ad9a744bec
-Patch0:		%{name}-python.patch
-URL:		http://www.dwheeler.com/flawfinder/
+Source0:	https://dwheeler.com/flawfinder/%{name}-%{version}.tar.gz
+# Source0-md5:	f580d40c80a89a8dfcb19cd27061cc01
+URL:		https://dwheeler.com/flawfinder/
 BuildRequires:	ghostscript
 BuildRequires:	ghostscript-fonts-std
 BuildRequires:	man-db
-Requires:	python3
+%{?with_tests:BuildRequires:	python3}
 BuildArch:	noarch
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
@@ -27,16 +30,22 @@ niebezpieczne fragmenty.
 
 %prep
 %setup -q
-%patch -P0 -p1
+
+# upstream uses "env python3"
+%{__sed} -i -e '1s,^#!.*python3,#!%{__python3},' flawfinder.py
 
 %build
 %{__make}
+
+%if %{with tests}
+%{__make} test
+%endif
 
 %install
 rm -rf $RPM_BUILD_ROOT
 install -d $RPM_BUILD_ROOT{%{_bindir},%{_mandir}/man1}
 
-install flawfinder $RPM_BUILD_ROOT%{_bindir}
+install flawfinder.py $RPM_BUILD_ROOT%{_bindir}/flawfinder
 install flawfinder.1 $RPM_BUILD_ROOT%{_mandir}/man1
 
 %clean
@@ -44,6 +53,6 @@ rm -rf $RPM_BUILD_ROOT
 
 %files
 %defattr(644,root,root,755)
-%doc ChangeLog README flawfinder.pdf correct-results*
+%doc ChangeLog README.md flawfinder.pdf
 %attr(755,root,root) %{_bindir}/flawfinder
 %{_mandir}/man1/*
